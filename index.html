@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>💻 ترمینال عشق</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            font-family: 'Courier New', 'Fira Code', 'Vazir', monospace;
+        }
+
+        .terminal-wrapper {
+            width: 100%;
+            max-width: 620px;
+            background: #0d0d0d;
+            border-radius: 16px;
+            border: 1px solid #1a1a1a;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(0, 255, 170, 0.03);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .terminal-header {
+            background: #141414;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .dot-red { background: #ff5f56; }
+        .dot-yellow { background: #ffbd2e; }
+        .dot-green { background: #27c93f; }
+
+        .terminal-title {
+            color: #555;
+            font-size: 13px;
+            margin-right: auto;
+            letter-spacing: 0.5px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .terminal-body {
+            padding: 24px 20px 28px;
+            min-height: 420px;
+            background: #0d0d0d;
+            color: #00ffaa;
+            font-size: 15px;
+            line-height: 2.2;
+            direction: rtl;
+            text-align: right;
+        }
+
+        .line {
+            display: block;
+            opacity: 0;
+            animation: typeIn 0.08s forwards;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .line.delay-1 { animation-delay: 0.1s; }
+        .line.delay-2 { animation-delay: 0.6s; }
+        .line.delay-3 { animation-delay: 1.1s; }
+        .line.delay-4 { animation-delay: 1.6s; }
+        .line.delay-5 { animation-delay: 2.1s; }
+        .line.delay-6 { animation-delay: 2.6s; }
+        .line.delay-7 { animation-delay: 3.1s; }
+        .line.delay-8 { animation-delay: 3.6s; }
+        .line.delay-9 { animation-delay: 4.1s; }
+        .line.delay-10 { animation-delay: 4.6s; }
+        .line.delay-11 { animation-delay: 5.1s; }
+        .line.delay-12 { animation-delay: 5.6s; }
+        .line.delay-13 { animation-delay: 6.1s; }
+        .line.delay-14 { animation-delay: 6.6s; }
+        .line.delay-15 { animation-delay: 7.1s; }
+        .line.delay-16 { animation-delay: 7.6s; }
+        .line.delay-17 { animation-delay: 8.1s; }
+        .line.delay-18 { animation-delay: 8.6s; }
+
+        @keyframes typeIn {
+            0% { opacity: 0; transform: translateX(6px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+
+        .prompt {
+            color: #00ffaa;
+            font-weight: bold;
+        }
+
+        .prompt::before {
+            content: "$ ";
+            color: #00ffaa;
+        }
+
+        .input-line {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            opacity: 0;
+            animation: typeIn 0.08s forwards;
+            animation-delay: 9.6s;
+            direction: rtl;
+        }
+
+        .input-line .prompt-symbol {
+            color: #00ffaa;
+            font-weight: bold;
+        }
+
+        .input-line input {
+            background: transparent;
+            border: none;
+            color: #00ffaa;
+            font-family: 'Courier New', 'Fira Code', 'Vazir', monospace;
+            font-size: 15px;
+            outline: none;
+            flex: 1;
+            caret-color: #00ffaa;
+            text-align: right;
+            padding: 4px 0;
+        }
+
+        .input-line input::placeholder {
+            color: #2a4a3a;
+            font-size: 14px;
+        }
+
+        .cursor-blink {
+            display: inline-block;
+            width: 10px;
+            height: 18px;
+            background: #00ffaa;
+            animation: blink 0.8s step-end infinite;
+            margin-right: 2px;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .output {
+            margin-top: 18px;
+            padding: 14px 18px;
+            border-radius: 8px;
+            background: rgba(0, 255, 170, 0.03);
+            border-right: 3px solid #00ffaa;
+            color: #b0ffe0;
+            font-size: 15px;
+            opacity: 0;
+            animation: typeIn 0.3s forwards;
+            display: none;
+            text-align: right;
+        }
+
+        .output.show {
+            display: block;
+        }
+
+        .output.error {
+            border-right-color: #ffaa00;
+            color: #ffaa00;
+            background: rgba(255, 170, 0, 0.05);
+        }
+
+        .output.success {
+            border-right-color: #ff6b9d;
+            color: #ff6b9d;
+            background: rgba(255, 107, 157, 0.05);
+            border-right-width: 4px;
+        }
+
+        .output .emoji-big {
+            font-size: 32px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .output .sub-text {
+            font-size: 14px;
+            color: #aaa;
+            display: block;
+            margin-top: 8px;
+        }
+
+        .output .highlight-pink {
+            color: #ff6b9d;
+            font-weight: bold;
+        }
+
+        .output .highlight-gold {
+            color: #ffd700;
+        }
+
+        .btn-terminate {
+            margin-top: 18px;
+            padding: 10px 22px;
+            background: transparent;
+            border: 1px solid #1a3a2a;
+            color: #2a5a3a;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .btn-terminate:hover {
+            border-color: #00ffaa;
+            color: #00ffaa;
+            background: rgba(0, 255, 170, 0.05);
+        }
+
+        .btn-terminate.show {
+            display: inline-block;
+        }
+
+        @media (max-width: 480px) {
+            .terminal-body {
+                font-size: 13px;
+                padding: 18px 14px 22px;
+                min-height: 360px;
+            }
+            .input-line input {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="terminal-wrapper">
+        <!-- Header -->
+        <div class="terminal-header">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-yellow"></span>
+            <span class="dot dot-green"></span>
+            <span class="terminal-title">~/دل ❯</span>
+        </div>
+
+        <!-- Body -->
+        <div class="terminal-body" id="terminalBody">
+            <!-- Initial lines -->
+            <span class="line delay-1"><span style="color:#666;">// love.sh -- نسخه ۳.۰ (آشنایی)</span></span>
+            <span class="line delay-2"><span style="color:#666;">// راه‌اندازی ماژول قلب...</span></span>
+            <span class="line delay-3"><span style="color:#666;">[</span><span style="color:#00ffaa;">██████████</span><span style="color:#666;">] ۱۰۰٪</span></span>
+            <span class="line delay-4"><span style="color:#666;">// بارگذاری احساسات...</span></span>
+            <span class="line delay-5"><span style="color:#00ffaa;">💖 احساسات با موفقیت بارگذاری شد</span></span>
+            <span class="line delay-6"><span style="color:#666;">// بررسی شخص مورد نظر...</span></span>
+            <span class="line delay-7"><span style="color:#00ffaa;">✅ شخص مورد نظر پیدا شد: <span style="color:#fff;">[تو]</span></span></span>
+            <span class="line delay-8"><span style="color:#666;">// آماده‌سازی بسته‌ی اعتراف...</span></span>
+            <span class="line delay-9"><span style="color:#00ffaa;">📦 بسته‌ی اعتراف آماده‌ی اجراست</span></span>
+            <span class="line delay-10"><span style="color:#666;">// اجرای منطق اصلی...</span></span>
+            <span class="line delay-11"><br></span>
+            <span class="line delay-12"><span class="prompt">./اعتراف --مقصد=تو</span></span>
+            <span class="line delay-13"><br></span>
+            <span class="line delay-14"><span style="color:#ffd700;">💬 راستش... چند وقته که یه چیزی توی دلمه</span></span>
+            <span class="line delay-15"><span style="color:#ffd700;">💬 خیلی دوست دارم باهات حرف بزنم و بیشتر بشناسمت</span></span>
+            <span class="line delay-16"><span style="color:#ffd700;">💬 فکر می‌کنی بشه کم‌کم بیشتر با هم باشیم؟</span></span>
+            <span class="line delay-17"><span style="color:#666; font-size:13px;">// منتظر جوابت هستم...</span></span>
+            <span class="line delay-18"><br></span>
+
+            <!-- Input area -->
+            <div class="input-line" id="inputLine">
+                <span class="prompt-symbol">$</span>
+                <input type="text" id="userInput" placeholder="آره یا نه؟ (y/n)..." autofocus>
+                <span class="cursor-blink"></span>
+            </div>
+
+            <!-- Output -->
+            <div class="output" id="output"></div>
+
+            <!-- Terminate button -->
+            <button class="btn-terminate" id="terminateBtn">⏎ پایان</button>
+        </div>
+    </div>
+
+    <script>
+        const inputField = document.getElementById('userInput');
+        const output = document.getElementById('output');
+        const terminateBtn = document.getElementById('terminateBtn');
+        const inputLine = document.getElementById('inputLine');
+
+        let answered = false;
+
+        // Focus input on load
+        setTimeout(() => {
+            inputField.focus();
+        }, 10000);
+
+        inputField.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !answered) {
+                const val = this.value.trim().toLowerCase();
+                if (val === 'y' || val === 'yes' || val === 'بله' || val === 'آره') {
+                    // ✅ YES - با یه پیشنهاد قرار خاص!
+                    answered = true;
+                    output.className = 'output show success';
+                    output.innerHTML = `
+                        <span class="emoji-big">🌹</span>
+                        <strong style="color:#ff6b9d; font-size:18px;">چه خبر خوبی! 💖</strong><br>
+                        <span style="color:#00ffaa; font-size:14px; display:block; margin-top:6px;">
+                            ✅ درخواست آشنایی پذیرفته شد!
+                        </span>
+                        <span style="display:block; margin-top:12px; padding:12px; background:rgba(255,107,157,0.05); border-radius:8px; border:1px solid rgba(255,107,157,0.15);">
+                            <span style="color:#ffd700; font-size:16px;">💫 خب، حالا که قبول کردی...</span><br>
+                            <span style="color:#ff6b9d; font-size:16px; display:block; margin-top:6px;">
+                                🌸 دوست داری بریم یه جای قشنگ؟<br>
+                                🍃 مثلاً یه کافه دنج با چای داغ و موسیقی آروم؟<br>
+                                🌙 یا شاید یه قدم‌زدن کنار دریا موقع غروب؟<br>
+                                ☕ یا هر جای دیگه‌ای که تو دوست داری...
+                            </span>
+                            <span style="color:#ffd700; font-size:15px; display:block; margin-top:8px;">
+                                ✨ فقط کافیه بگی کجا، من همونجام ✨
+                            </span>
+                        </span>
+                        <span style="color:#00ffaa; font-size:13px; display:block; margin-top:10px;">
+                            $ ./قرار --با=تو --مکان=هر_جایی_که_دوست_داری<br>
+                            >> وضعیت: <span style="color:#ffd700;">❤️ منتظرِ جوابِ تو</span>
+                        </span>
+                        <span class="sub-text">💫 راستی، بهترین جای شهر رو برای تو انتخاب می‌کنم...</span>
+                    `;
+                    this.disabled = true;
+                    this.style.opacity = '0.3';
+                    terminateBtn.className = 'btn-terminate show';
+                    terminateBtn.textContent = '💖 شروع ماجرا';
+                    terminateBtn.style.borderColor = '#ff6b9d';
+                    terminateBtn.style.color = '#ff6b9d';
+
+                    // celebration effect با گل و قلب
+                    const emojis = ['🌹', '💖', '✨', '🌸', '💕', '🌺', '💫', '❤️', '🌷', '🌟'];
+                    for (let i = 0; i < 25; i++) {
+                        setTimeout(() => {
+                            const span = document.createElement('span');
+                            span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                            span.style.position = 'fixed';
+                            span.style.left = (Math.random() * 90 + 5) + '%';
+                            span.style.top = (Math.random() * 80 + 10) + '%';
+                            span.style.fontSize = (Math.random() * 40 + 24) + 'px';
+                            span.style.pointerEvents = 'none';
+                            span.style.zIndex = '9999';
+                            span.style.opacity = '0.9';
+                            span.style.transition = 'all 1.5s ease';
+                            document.body.appendChild(span);
+                            setTimeout(() => {
+                                span.style.transform = 'scale(0) rotate(400deg) translateY(-50px)';
+                                span.style.opacity = '0';
+                                setTimeout(() => span.remove(), 1500);
+                            }, 100);
+                        }, i * 120);
+                    }
+
+                } else if (val === 'n' || val === 'no' || val === 'نه') {
+                    // ❌ NO (محترمانه)
+                    answered = true;
+                    output.className = 'output show error';
+                    output.innerHTML = `
+                        <span class="emoji-big">😊</span>
+                        <strong style="color:#ffaa00;">چشم، کاملاً حق با توست!</strong><br>
+                        <span style="font-size:14px; color:#ffaa00;">
+                            💫 هیچ عجله‌ای نیست...<br>
+                            ⏳ هر وقت خودت آماده بودی، من همونجام.<br>
+                            <span style="color:#00ffaa; display:block; margin-top:8px;">
+                                $ ./صبر --مدت=نامحدود<br>
+                                >> وضعیت: <span style="color:#ffd700;">در_انتظار_فرصت_مناسب</span>
+                            </span>
+                            <span style="color:#aaa; font-size:13px; display:block; margin-top:8px;">
+                                🌸 راستی، بازم خوشحالم که اینو گفتی...
+                            </span>
+                        </span>
+                    `;
+                    this.disabled = true;
+                    this.style.opacity = '0.3';
+                    terminateBtn.className = 'btn-terminate show';
+                    terminateBtn.textContent = '⏎ صبر';
+                    terminateBtn.style.borderColor = '#ffaa00';
+                    terminateBtn.style.color = '#ffaa00';
+
+                } else {
+                    // Invalid input
+                    output.className = 'output show error';
+                    output.innerHTML = `
+                        <span style="color:#ffaa00;">⚠️ ورودی نامعتبر!</span><br>
+                        <span style="font-size:13px; color:#888;">
+                            لطفاً <span style="color:#00ffaa;">y</span> یا <span style="color:#ff6b6b;">n</span> رو تایپ کن.<br>
+                            🖥️ دوباره امتحان کن...
+                        </span>
+                    `;
+                    setTimeout(() => {
+                        output.className = 'output';
+                        output.innerHTML = '';
+                    }, 1500);
+                    this.value = '';
+                    this.focus();
+                }
+            }
+        });
+
+        // Terminate button
+        terminateBtn.addEventListener('click', function() {
+            if (this.textContent.includes('شروع ماجرا')) {
+                window.location.reload();
+            } else {
+                window.location.reload();
+            }
+        });
+
+        // Prevent losing focus
+        document.addEventListener('click', function() {
+            if (!answered) {
+                inputField.focus();
+            }
+        });
+
+        // Add shake keyframe if not exists
+        const styleSheet = document.createElement("style");
+        styleSheet.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                20% { transform: translateX(-10px); }
+                40% { transform: translateX(10px); }
+                60% { transform: translateX(-6px); }
+                80% { transform: translateX(6px); }
+            }
+        `;
+        document.head.appendChild(styleSheet);
+    </script>
+
+</body>
+</html>
